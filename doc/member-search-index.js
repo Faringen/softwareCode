@@ -1,0 +1,1 @@
+memberSearchIndex = [{"p":"com.code.labs","c":"Multiply","l":"main(String[])","u":"main(java.lang.String[])"},{"p":"com.code.labs","c":"Multiply","l":"Multiply()","u":"%3Cinit%3E()"}];updateSearchResults();
