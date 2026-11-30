@@ -1,4 +1,4 @@
-package labs;
+package com.code.labs;
 
 import java.io.*;
 import java.net.HttpURLConnection;
@@ -16,29 +16,26 @@ public class Downloader {
 
     public static void  downloadFile(String fileURL, String directory) throws IOException {
         URL url = URI.create(fileURL).toURL();
-        String fileName = Paths.get(fileURL).getFileName().toString();
+        String fileName = Paths.get(url.getPath()).getFileName().toString();
 
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        connection.setRequestProperty("Counter-Type", "Mozilla/5.0");
+        connection.setRequestProperty("User-Agent", "Mozilla/5.0");
 
         int statusCode = connection.getResponseCode();
         if(statusCode != 200) throw new IOException("Сервер вернул код "+ statusCode);
 
-        String pathForFile;
-        if (directory.isEmpty()) pathForFile = fileName;
-        else pathForFile = directory + "/" + fileName;
-        System.out.println("Загрузка файла по директории " + directory + ".....");
-        try(InputStream stream = connection.getInputStream()) {
-            Files.copy(stream, Path.of(pathForFile), StandardCopyOption.REPLACE_EXISTING);
+        Path directoryPath = Paths.get(directory);
+        Path targetFile = directoryPath.resolve(fileName);
+
+        System.out.println("Загрузка " + fileName + " по директории " + directory + ".....");
+        try (InputStream in = connection.getInputStream()) {
+            Files.copy(in, targetFile, StandardCopyOption.REPLACE_EXISTING);
         }
         System.out.println("Файл " + fileName + " загружен успешно");
-
         connection.disconnect();
-
     }
 
-    static void main(String[] args) throws IOException {
-
+    public static void main(String[] args) throws IOException {
         String pictureURL = "https://i.yapx.ru/ByHEG.jpg";
         String musicURL = "https://populars-music.ru/uploads/files/parser/betkhoven-lunnaja-sonata.mp3";
 

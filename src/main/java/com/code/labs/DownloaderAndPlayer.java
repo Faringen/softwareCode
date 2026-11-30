@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 public class DownloaderAndPlayer {
 
-    static String fileLink = "resource/link.txt";
+    static String fileLink = "src/main/resources/link";
 
 
     public static void main(String[] args) {
@@ -40,7 +40,7 @@ public class DownloaderAndPlayer {
 
     static void play(String playerTarget) {
         System.out.println("Воспроизведение музыки...");
-        try(InputStream in = new BufferedInputStream(new FileInputStream(playerTarget));) {
+        try(InputStream in = new BufferedInputStream(new FileInputStream(playerTarget))) {
             new Player(in).play();
         } catch (Exception e) {
             throw new RuntimeException(e);
