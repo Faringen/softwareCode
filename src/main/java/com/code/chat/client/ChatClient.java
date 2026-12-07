@@ -1,51 +1,43 @@
 package com.code.chat.client;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.io.*;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.Scanner;
 
 public class ChatClient {
-    public static void main(String[] args) {
-        String host = System.getenv().getOrDefault("SERVER_HOST", "chat-server");
-        int port = 8080;
+    static final String HOST = "localhost";
+    static final int PORT = 5000;
 
-        try (
-                Socket socket = new Socket(host, port);
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-                Scanner scanner = new Scanner(System.in)
-        ) {
-            System.out.print("Введите ваше имя: ");
-            String name = scanner.nextLine();
-            System.out.println("Вы вошли в чат. Пишите сообщения:");
+    public static void main(String[] args) throws IOException {
+        System.setOut(new PrintStream(System.out, true));
+        Scanner sc = new Scanner(System.in);
 
-            // Поток для чтения сообщений от собеседника
-            Thread readerThread = new Thread(() -> {
-                try {
-                    String serverMessage;
-                    while ((serverMessage = in.readLine()) != null) {
-                        System.out.println("\r" + serverMessage);
-                        System.out.print("> ");
-                    }
-                } catch (IOException e) {
-                    System.out.println("\nСоединение с сервером разорвано.");
-                }
-            });
-            readerThread.setDaemon(true);
-            readerThread.start();
-
-            // Основной цикл отправки сообщений
-            while (true) {
-                System.out.print("> ");
-                String text = scanner.nextLine();
-                if ("exit".equalsIgnoreCase(text)) break;
-                out.println("[" + name + "]: " + text);
-            }
+        Socket s = new Socket();
+        try {
+            s.connect(new InetSocketAddress(HOST, PORT), 5000);
         } catch (IOException e) {
-            System.err.println("Ошибка подключения к серверу: " + e.getMessage());
+            System.out.println("Не удалось подключиться к " + HOST + ":" + PORT + " — " + e.getMessage());
+            return;
         }
+
+        BufferedReader in = new BufferedReader(
+                new InputStreamReader(s.getInputStream()));
+        PrintWriter out = new PrintWriter(
+                new OutputStreamWriter(s.getOutputStream()), true);
+
+        Thread reader = new Thread(() -> {
+            try {
+                String l;
+                while ((l = in.readLine()) != null) System.out.println(l);
+            } catch (IOException ignored) {}
+            System.out.println("Соединение закрыто");
+            System.exit(0);
+        });
+        reader.setDaemon(true);
+        reader.start();
+
+        while (sc.hasNextLine()) out.println(sc.nextLine());
+        s.close();
     }
 }
