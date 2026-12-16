@@ -6,7 +6,7 @@ import java.net.Socket;
 import java.util.Scanner;
 
 public class ChatClient {
-    static final String HOST = "localhost";
+    static final String HOST = "100.95.155.34";
     static final int PORT = 5000;
 
     public static void main(String[] args) throws IOException {
