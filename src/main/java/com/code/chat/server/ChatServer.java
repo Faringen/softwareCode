@@ -25,19 +25,21 @@ public class ChatServer implements Runnable {
         this.socket = socket;
     }
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
         try (ServerSocket server = new ServerSocket(5000)) {
             System.out.println("Сервер запущен на порту 5000");
             while (true) {
                 Socket s = server.accept();
                 new Thread(new ChatServer(s)).start();
             }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
     @Override
     public void run() {
-        boolean joined = false;
+        boolean join = false;
         try {
             BufferedReader in = new BufferedReader(
                     new InputStreamReader(socket.getInputStream()));
@@ -53,7 +55,7 @@ public class ChatServer implements Runnable {
                 name = raw;
                 colored = COLORS[counter.getAndIncrement() % COLORS.length] + raw + RESET;
                 if (clients.putIfAbsent(raw.toLowerCase(), this) == null) {
-                    joined = true;
+                    join = true;
                     break;
                 }
                 out.println("Имя занято.");
@@ -63,21 +65,23 @@ public class ChatServer implements Runnable {
             out.println("Стили: **жирный** *курсив* __подчёркнутый__");
             broadcast(colored + " вошёл в чат");
 
-            String line;
-            while ((line = in.readLine()) != null) {
+            String line = in.readLine();
+            while (line != null) {
                 line = line.trim();
                 if (line.isEmpty()) continue;
                 if (line.startsWith("/")) command(line);
                 else if (target == null) broadcast(colored + ": " + format(line));
                 else sendPrivate(target, line);
             }
-        } catch (IOException ignored) {
+        } catch (IOException e) {
         } finally {
-            if (joined) {
+            if (join) {
                 clients.remove(name.toLowerCase(), this);
                 broadcast(colored + " вышел");
             }
-            try { socket.close(); } catch (IOException ignored) {}
+            try {
+                socket.close();
+            } catch (IOException e) {}
         }
     }
 
