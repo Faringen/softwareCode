@@ -1,7 +1,7 @@
 package com.code.labs.RabbitAndTurtul;
 
 public class RabbitAndTurtle {
-    private static final int GAP = 10; // отставание, при котором меняем приоритеты
+
 
     public static void main(String[] args) throws InterruptedException {
         AnimalThread rabbit = new AnimalThread("Кролик", Thread.MAX_PRIORITY);
@@ -13,9 +13,9 @@ public class RabbitAndTurtle {
         while (!rabbit.isFinished() && !turtle.isFinished()) {
             int diff = rabbit.getMeters() - turtle.getMeters();
 
-            if (diff >= GAP) {
+            if (diff >= 10) {
                 boost(turtle, rabbit);
-            } else if (diff <= -GAP) {
+            } else if (diff <= -10) {
                 boost(rabbit, turtle);
             }
             Thread.sleep(5);
